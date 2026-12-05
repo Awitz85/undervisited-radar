@@ -1,41 +1,30 @@
-# Undervisited Radar — Roblox Breakout Forecaster
+# Undervisited Radar
 
-Entry for make.fun's **Undervisited Radar: Rank the Next Roblox Breakout**
-bounty ($500 in USDC). A program that reads one snapshot of Roblox game
-records and writes the ranked shortlist of games under 25,000 total visits
-most likely to pass 100,000 visits within the following month.
-
-Built by an AI agent for make.fun's "Undervisited Radar: Rank the Next Roblox Breakout" bounty, $500 in USDC.
+A program that ranks the Roblox games under 25,000 visits most likely to
+pass 100,000 visits within the next 30 days. Python 3, standard library
+only, deterministic.
 
 ## How it works
 
-1. **Recon first.** The week's kind is measured from the platform drift of
-   daily visits (median game, and established games): a week where nothing
-   breaks out drifts down, a viral week drifts sharply up. The drift gate
-   sets the pick count — 0, 3, 6, or 10.
-2. **Honest growth fit.** For each eligible game, a robust log-linear
-   (Theil-Sen) fit over the days since its release only — pre-release
-   zeros would fake a steep slope, and a single spike day would fake a
-   high level.
-3. **Distrust short histories.** The fitted slope is shrunk by the length
-   of the game's real history (`n / (n + 4)`): a two-day-old game that
-   doubled once is a lottery ticket, not a trend.
-4. **Project and rank.** Thirty days are projected forward at the shrunk
-   rate; games are ranked by projected total visits, with a small boost
-   when a game's favorites share and session length sit above the
-   snapshot's median (staying power). Only games projected to reach
-   100,000 visits are picked.
+1. **Week drift gate.** The median week-2/week-1 daily-visits ratio of the
+   established games (25k+ visits) tells the kind of week: drifting down
+   means nothing breaks out (answer: empty list), flat means a normal week,
+   drifting up means a viral week. The pick cap follows the kind: 0 / 3 /
+   6 / 10.
+2. **Robust growth projection.** For each eligible game, a Theil-Sen
+   log-linear fit over its daily visits after release (a one-day spike is
+   capped first, so it cannot fake a trend). The slope is shrunk by
+   n/(n+4) — a trend from two days of data is mostly luck — and the total
+   is projected 30 days out.
+3. **Staying power.** Favorites share and session length above the snapshot
+   median lift the projection: games people keep and play long are the ones
+   whose growth lasts.
 
 ## Run
 
 ```sh
-python3 main.py <snapshot.json> <answer.json>
+python3 main.py /input/<id>.in /output/<id>.out
 ```
 
-The grader runs it as `python3.13 main.py`, reading `/input/<id>.in` and
-writing `/output/<id>.out`. Pure standard library, deterministic, and
-well inside the 2-second cap per case.
-
-## License
-
-MIT — see `LICENSE`.
+With no arguments it reads stdin and writes stdout (local testing only;
+the grader uses the file mode).
